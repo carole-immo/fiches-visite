@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6B4226">
+<title>Fiches Visite — Carole C. Immobilier</title>
+<style>
+:root{--or:#C8763A;--be:#F5EFE6;--bd:#EDE4D5;--br:#6B4226;--tx:#2C1810;--bo:#D4B8A0;--wh:#fff;--ra:14px;--touch:56px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;overflow-x:hidden}
+body{font-family:Georgia,serif;background:var(--be);color:var(--tx);padding-bottom:80px;font-size:16px}
+
+/* HEADER */
+header{background:var(--br);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:200;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+header h1{font-size:1rem;font-weight:normal}
+header small{font-size:.68rem;opacity:.7;font-style:italic}
+#ctr{position:absolute;right:14px;top:14px;font-size:.72rem;opacity:.85;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:20px}
+.prog{height:5px;background:rgba(255,255,255,.15);position:absolute;bottom:0;left:0;right:0}
+.progf{height:100%;background:#E8C4B8;transition:width .35s;border-radius:0 3px 3px 0}
+.stbar{background:var(--bd);border-bottom:2px solid var(--bo);padding:11px 16px;font-size:.85rem;color:var(--br);font-weight:bold;position:sticky;top:62px;z-index:100;display:flex;align-items:center;gap:10px}
+.stbar .back-btn{background:none;border:none;color:var(--or);font-size:1.1rem;cursor:pointer;padding:0 6px 0 0;font-family:Georgia,serif}
+
+/* ACCUEIL */
+#screen-home{padding:16px 14px}
+.home-header{text-align:center;padding:20px 0 24px}
+.home-header .logo{font-size:2.5rem;margin-bottom:8px}
+.home-header h2{font-size:1.1rem;color:var(--br);font-weight:normal}
+.home-header p{font-size:.8rem;color:#888;margin-top:4px}
+
+.fiche-card{background:var(--wh);border-radius:var(--ra);padding:15px;margin-bottom:11px;box-shadow:0 2px 10px rgba(107,66,38,.1);border:1px solid var(--bo);display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.fiche-card:active{transform:scale(.98);background:#FFF8F4}
+.fiche-card .fc-icon{font-size:1.8rem;flex-shrink:0}
+.fiche-card .fc-info{flex:1;min-width:0}
+.fiche-card .fc-addr{font-size:.95rem;color:var(--br);font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fiche-card .fc-meta{font-size:.75rem;color:#888;margin-top:3px}
+.fiche-card .fc-prog{height:4px;background:var(--bd);border-radius:2px;margin-top:7px}
+.fiche-card .fc-progf{height:100%;background:var(--or);border-radius:2px;transition:width .3s}
+.fiche-card .fc-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.fiche-card .fc-del{background:#FFEEEE;border:1px solid #FFCCCC;color:#C0392B;border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.fiche-card .fc-open{background:var(--or);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap;font-weight:bold}
+
+.empty-state{text-align:center;padding:40px 20px;color:#aaa}
+.empty-state .es-icon{font-size:3rem;margin-bottom:12px}
+.empty-state p{font-size:.9rem}
+
+/* MODAL NOUVELLE FICHE */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--wh);border-radius:20px 20px 0 0;padding:24px 18px 32px;width:100%;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.modal-box h3{font-size:1.05rem;color:var(--br);margin-bottom:16px}
+.modal-box input{width:100%;padding:14px;border:1.5px solid var(--bo);border-radius:10px;font-size:1rem;font-family:Georgia,serif;background:var(--be);color:var(--tx);margin-bottom:14px}
+.modal-box input:focus{outline:none;border-color:var(--or);background:#fff}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:14px;border-radius:10px;font-size:1rem;font-family:Georgia,serif;cursor:pointer;border:none;font-weight:bold}
+.m-cancel{background:var(--bd);color:var(--br)}
+.m-create{background:var(--or);color:#fff}
+
+/* FORM */
+#screen-form{display:none}
+.sec{display:none;padding:14px 12px}
+.sec.on{display:block}
+.card{background:var(--wh);border-radius:var(--ra);padding:14px 13px;margin-bottom:12px;box-shadow:0 2px 10px rgba(107,66,38,.09);border:1px solid var(--bo)}
+.clabel{font-size:.7rem;color:var(--or);font-weight:bold;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:13px 14px;border:1.5px solid var(--bo);border-radius:10px;font-size:1rem;font-family:Georgia,serif;background:var(--be);color:var(--tx);-webkit-appearance:none;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);background:#fff}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1.5px solid var(--bo);border-radius:10px;cursor:pointer;background:var(--be);font-size:1rem;user-select:none;min-height:var(--touch);transition:all .15s;}
+.opt input{width:22px;height:22px;accent-color:var(--or);cursor:pointer;flex-shrink:0}
+.opt.on{background:#FFF0E6;border-color:var(--or);color:var(--br);font-weight:bold}
+.opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ifl{display:flex;align-items:center;gap:10px;margin-top:9px}
+.ifl label{font-size:.85rem;color:var(--br);white-space:nowrap;min-width:78px}
+.etatg{display:flex;flex-direction:column;gap:8px}
+.ei{padding:14px 15px;border:1.5px solid var(--bo);border-radius:10px;cursor:pointer;font-size:1rem;background:var(--be);transition:all .15s;display:flex;align-items:center;gap:12px;min-height:var(--touch);}
+.ei .em{font-size:1.4rem;flex-shrink:0}
+.ei.on{border-color:var(--or);background:#FFF0E6;color:var(--br);font-weight:bold}
+.pc{background:var(--wh);border-radius:var(--ra);border:1px solid var(--bo);margin-bottom:12px;overflow:hidden;box-shadow:0 2px 8px rgba(107,66,38,.08)}
+.ph{background:var(--bd);padding:14px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid var(--bo);min-height:var(--touch)}
+.ph h3{font-size:.95rem;color:var(--br)}
+.ph .tg{color:var(--or);font-size:1.3rem;transition:transform .2s}
+.ph.cl .tg{transform:rotate(-90deg)}
+.pb{padding:13px}
+.pb.hid{display:none}
+.pr{margin-bottom:13px}
+.pr>label{display:block;font-size:.7rem;color:var(--or);font-weight:bold;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.trow{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;padding:12px;background:var(--be);border-radius:10px;border:1px solid var(--bo)}
+.trow-top{display:flex;gap:8px;align-items:center}
+.rm{background:#FFEEEE;border:1.5px solid #FFCCCC;color:#C0392B;border-radius:8px;padding:8px 12px;font-size:1rem;cursor:pointer;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 20px;border-radius:12px;font-size:1rem;font-family:Georgia,serif;cursor:pointer;border:none;transition:all .15s;min-height:var(--touch);width:100%;margin-bottom:9px}
+.bprim{background:var(--or);color:#fff;box-shadow:0 3px 10px rgba(200,118,58,.3);font-weight:bold}
+.bprim:active{background:var(--br);transform:scale(.98)}
+.bsec{background:var(--bd);color:var(--br);border:1.5px solid var(--bo)}
+.bgreen{background:#2E7D32;color:#fff;font-weight:bold}
+.bblue{background:#1565C0;color:#fff;font-weight:bold}
+.bdng{background:#FFEEEE;color:#C0392B;border:1.5px solid #FFCCCC}
+.addbtn{background:var(--bd);border:2px dashed var(--bo);color:var(--or);width:100%;padding:15px;border-radius:var(--ra);font-size:1rem;cursor:pointer;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--touch)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--bo);padding:10px 12px;display:flex;gap:10px;z-index:200;box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+.nav .btn{flex:1;margin-bottom:0}
+#out{display:none;padding:14px 12px}
+#outbox{background:#1a1a1a;color:#e8e8e8;border-radius:var(--ra);padding:16px;font-family:'Courier New',monospace;font-size:.75rem;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow-y:auto;border:1px solid #333}
+.cpok{display:none;background:#E8F5E9;color:#2E7D32;border:1.5px solid #A5D6A7;border-radius:10px;padding:13px;font-size:.95rem;text-align:center;margin-top:10px}
+.cpok.show{display:block}
+.saveok{display:none;background:#E3F2FD;color:#1565C0;border:1.5px solid #90CAF9;border-radius:10px;padding:11px;font-size:.88rem;text-align:center;margin-top:8px}
+.saveok.show{display:block}
+.note{font-size:.75rem;color:#999;font-style:italic}
+.spacer{height:10px}
+.divider{height:1px;background:var(--bo);margin:12px 0}
+.photo-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:10px;background:var(--be);border:2px dashed var(--bo);color:var(--or);font-size:.95rem;font-family:Georgia,serif;cursor:pointer;min-height:var(--touch);}
+.photo-btn input[type=file]{display:none}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.photo-thumb{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#eee;border:1px solid var(--bo)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb .del-photo{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.photo-count{font-size:.75rem;color:var(--or);font-style:italic;margin-top:6px;text-align:center}
+.photo-rappel{background:#FFF8E1;border:1.5px solid #FFD54F;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.85rem;color:#5D4037;display:flex;align-items:flex-start;gap:10px;}
+.save-section{background:linear-gradient(135deg,#F5EFE6,#EDE4D5);border:2px solid var(--bo);border-radius:var(--ra);padding:14px;margin-bottom:12px}
+.save-title{font-size:.82rem;color:var(--br);font-weight:bold;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+#autosave-ind{position:fixed;top:68px;right:12px;background:#2E7D32;color:#fff;font-size:.7rem;padding:3px 10px;border-radius:20px;z-index:300;opacity:0;transition:opacity .4s;pointer-events:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 Fiches Visite</h1>
+  <small id="header-sub">Carole C. Immobilier</small>
+  <span id="ctr" style="display:none">1/9</span>
+  <div class="prog"><div class="progf" id="pf" style="width:0%"></div></div>
+</header>
+
+<div class="stbar" id="stbar" style="display:none">
+  <button class="back-btn" onclick="goHome()" title="Retour">← </button>
+  <span id="stbar-title">📍 Identification</span>
+</div>
+
+<div id="autosave-ind">✓ Sauvegardé</div>
+
+<!-- ===== ÉCRAN ACCUEIL ===== -->
+<div id="screen-home">
+  <div class="home-header">
+    <div class="logo">🏠</div>
+    <h2>Mes Fiches de Visite</h2>
+    <p>Carole C. Immobilier — Propriétés Privées</p>
+  </div>
+
+  <div id="fiches-list"></div>
+
+  <button class="btn bprim" onclick="showNewModal()" style="margin-top:8px;font-size:1.05rem;padding:16px">
+    ➕ Nouvelle fiche de visite
+  </button>
+</div>
+
+<!-- ===== MODAL NOUVELLE FICHE ===== -->
+<div class="modal-overlay" id="modal-new">
+  <div class="modal-box">
+    <h3>📝 Nouvelle fiche</h3>
+    <input type="text" id="new-fiche-name" placeholder="Adresse du bien (Ex : 12 rue des Acacias, Pessac)" />
+    <div class="modal-actions">
+      <button class="m-cancel" onclick="hideNewModal()">Annuler</button>
+      <button class="m-create" onclick="createFiche()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN FORMULAIRE ===== -->
+<div id="screen-form">
+
+<!-- S0 -->
+<div class="sec" id="s0">
+  <div class="card"><div class="clabel">Adresse complète</div><input type="text" id="adr" placeholder="Ex : 12 rue des Acacias, 33600 Pessac" oninput="autoSave()"/></div>
+  <div class="card"><div class="clabel">Référence cadastrale</div><input type="text" id="cad" placeholder="Ex : AH 0042" oninput="autoSave()"/></div>
+  <div class="card"><div class="clabel">Année de construction</div>
+    <label class="opt" style="margin-bottom:9px;display:flex"><input type="checkbox" id="ainc" onchange="document.getElementById('an').disabled=this.checked;this.closest('.opt').classList.toggle('on',this.checked);autoSave()"> Inconnue</label>
+    <input type="text" id="an" placeholder="Ex : 1972" oninput="autoSave()"/>
+  </div>
+  <div class="card"><div class="clabel">📸 Façade & Environnement</div>
+    <label class="photo-btn"><input type="file" accept="image/*" multiple capture="environment" onchange="addPhotos(this,'photos-facade')">📷 Ajouter des photos</label>
+    <div class="photo-grid" id="photos-facade"></div><div class="photo-count" id="count-facade"></div>
+  </div>
+</div>
+
+<!-- S1 -->
+<div class="sec" id="s1">
+  <div class="card"><div class="clabel">Nature</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="nat" value="Maison"> 🏠 Maison</label>
+      <label class="opt"><input type="radio" name="nat" value="Appartement"> 🏢 Appartement</label>
+      <label class="opt"><input type="radio" name="nat" value="Autre"> 📋 Autre</label>
+    </div>
+    <div class="ifl"><label>Si autre :</label><input type="text" id="nata" placeholder="Préciser..." oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">Type architectural</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="arc" value="Pavillon"> 🏡 Pavillon</label>
+      <label class="opt"><input type="radio" name="arc" value="Échoppe bordelaise"> 🧱 Échoppe bordelaise</label>
+      <label class="opt"><input type="radio" name="arc" value="Maison en pierre"> ⛪ Maison en pierre</label>
+      <label class="opt"><input type="radio" name="arc" value="Ossature bois"> 🪵 Ossature bois</label>
+      <label class="opt"><input type="radio" name="arc" value="Maison de ville"> 🏘️ Maison de ville</label>
+      <label class="opt"><input type="radio" name="arc" value="Autre"> 📋 Autre</label>
+    </div>
+    <div class="ifl"><label>Si autre :</label><input type="text" id="arca" placeholder="Préciser..." oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">Mitoyenneté</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="mit" value="Individuelle"> 🟢 Individuelle</label>
+      <label class="opt"><input type="radio" name="mit" value="Mitoyenne"> 🔶 Mitoyenne</label>
+    </div>
+    <div class="ifl"><label>Côté(s) :</label><input type="text" id="mitd" placeholder="Gauche, droite..." oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">Niveaux</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="niv" value="Plain-pied"> ➡️ Plain-pied</label>
+      <label class="opt"><input type="radio" name="niv" value="R+1"> ⬆️ R+1</label>
+      <label class="opt"><input type="radio" name="niv" value="R+2"> ⬆️⬆️ R+2</label>
+      <label class="opt"><input type="radio" name="niv" value="Autre"> 📋 Autre</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Servitude</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="srv" value="Non"> ✅ Non</label>
+      <label class="opt"><input type="radio" name="srv" value="Oui"> ⚠️ Oui</label>
+    </div>
+    <div class="ifl"><label>Laquelle :</label><input type="text" id="srvd" placeholder="Préciser..." oninput="autoSave()"/></div>
+  </div>
+</div>
+
+<!-- S2 -->
+<div class="sec" id="s2">
+  <div class="card"><div class="clabel">Nombre de pièces</div><input type="number" id="nbp" placeholder="Ex : 5" min="1" max="20" style="font-size:1.2rem;text-align:center" oninput="autoSave()"/></div>
+  <div class="card"><div class="clabel">Surface habitable</div><div class="ifl"><input type="number" id="sh" placeholder="Ex : 95" oninput="autoSave()"/><label style="min-width:auto">m²</label></div></div>
+  <div class="card"><div class="clabel">Surface parcelle</div><div class="ifl"><input type="number" id="sp" placeholder="Ex : 400" oninput="autoSave()"/><label style="min-width:auto">m²</label></div></div>
+</div>
+
+<!-- S3 -->
+<div class="sec" id="s3">
+  <div class="card"><div class="clabel">Type de chauffage</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="chf" value="Gaz"> 🔵 Gaz</label>
+      <label class="opt"><input type="radio" name="chf" value="Électrique"> ⚡ Électrique</label>
+      <label class="opt"><input type="radio" name="chf" value="Pompe à chaleur"> ♻️ Pompe à chaleur</label>
+      <label class="opt"><input type="radio" name="chf" value="Fioul"> 🛢️ Fioul</label>
+      <label class="opt"><input type="radio" name="chf" value="Bois / poêle"> 🪵 Bois / poêle</label>
+      <label class="opt"><input type="radio" name="chf" value="Autre"> 📋 Autre</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Équipement</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="eqp" value="Chaudière"> 🔥 Chaudière</label>
+      <label class="opt"><input type="radio" name="eqp" value="Radiateurs électriques"> ⚡ Radiateurs élec.</label>
+      <label class="opt"><input type="radio" name="eqp" value="Plancher chauffant"> 🌡️ Plancher chauffant</label>
+      <label class="opt"><input type="radio" name="eqp" value="PAC air/air"> 💨 PAC air/air</label>
+      <label class="opt"><input type="radio" name="eqp" value="PAC air/eau"> 💧 PAC air/eau</label>
+    </div>
+    <div class="ifl"><label>Marque :</label><input type="text" id="chm" placeholder="Ex : Viessmann" oninput="autoSave()"/></div>
+    <div class="ifl"><label>Année :</label><input type="text" id="cha" placeholder="Ex : 2018" oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">Eau chaude</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="ecs" value="Ballon électrique"> ⚡ Ballon électrique</label>
+      <label class="opt"><input type="radio" name="ecs" value="Thermodynamique"> ♻️ Thermodynamique</label>
+      <label class="opt"><input type="radio" name="ecs" value="Couplé au chauffage"> 🔗 Couplé chauffage</label>
+      <label class="opt"><input type="radio" name="ecs" value="Autre"> 📋 Autre</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Climatisation</div>
+    <div class="opts" style="margin-bottom:8px">
+      <label class="opt"><input type="radio" name="clm" value="Non"> ❌ Non</label>
+      <label class="opt"><input type="radio" name="clm" value="Oui"> ✅ Oui</label>
+    </div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="clmt" value="Split"> Split</label>
+      <label class="opt"><input type="checkbox" name="clmt" value="Gainable"> Gainable</label>
+      <label class="opt"><input type="checkbox" name="clmt" value="Réversible"> Réversible</label>
+    </div>
+    <div class="ifl"><label>Zones :</label><input type="text" id="clmz" placeholder="Ex : séjour, chambre" oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">📸 Chauffage</div>
+    <label class="photo-btn"><input type="file" accept="image/*" multiple capture="environment" onchange="addPhotos(this,'photos-chauf')">📷 Ajouter des photos</label>
+    <div class="photo-grid" id="photos-chauf"></div><div class="photo-count" id="count-chauf"></div>
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="sec" id="s4">
+  <div class="card"><div class="clabel">Travaux réalisés ?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="tyn" value="Non" onchange="tgTrav();autoSave()"> ✅ Aucun</label>
+      <label class="opt"><input type="radio" name="tyn" value="Oui" onchange="tgTrav();autoSave()"> 🔨 Oui</label>
+    </div>
+  </div>
+  <div id="tlist"></div>
+  <button class="addbtn" onclick="addTrav()" id="btntrav" style="display:none">➕ Ajouter des travaux</button>
+</div>
+
+<!-- S5 -->
+<div class="sec" id="s5">
+  <div class="card"><div class="clabel">Statut DPE</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="dps" value="Non réalisé"> ⏳ Non réalisé</label>
+      <label class="opt"><input type="radio" name="dps" value="En cours"> 🔄 En cours</label>
+      <label class="opt"><input type="radio" name="dps" value="Réalisé"> ✅ Réalisé</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Note DPE</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="dpn" value="A"> 🟩 A — Excellente</label>
+      <label class="opt"><input type="radio" name="dpn" value="B"> 🟨 B — Très bonne</label>
+      <label class="opt"><input type="radio" name="dpn" value="C"> 🟧 C — Bonne</label>
+      <label class="opt"><input type="radio" name="dpn" value="D"> 🟠 D — Moyenne</label>
+      <label class="opt"><input type="radio" name="dpn" value="E"> 🔶 E — Médiocre</label>
+      <label class="opt"><input type="radio" name="dpn" value="F"> 🔴 F — Mauvaise</label>
+      <label class="opt"><input type="radio" name="dpn" value="G"> 🟥 G — Très mauvaise</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Données</div>
+    <div class="ifl"><label>Année :</label><input type="text" id="dpan" placeholder="Ex : 2023" oninput="autoSave()"/></div>
+    <div class="ifl"><label>Conso :</label><input type="text" id="dpkw" placeholder="kWh/m²/an" oninput="autoSave()"/></div>
+    <div class="ifl"><label>GES :</label><input type="text" id="dpge" placeholder="kg CO²/m²/an" oninput="autoSave()"/></div>
+  </div>
+  <div class="card"><div class="clabel">📸 DPE</div>
+    <label class="photo-btn"><input type="file" accept="image/*" multiple capture="environment" onchange="addPhotos(this,'photos-dpe')">📷 Ajouter des photos</label>
+    <div class="photo-grid" id="photos-dpe"></div><div class="photo-count" id="count-dpe"></div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="sec" id="s6">
+  <p class="note" style="margin-bottom:12px">Ajoute autant de pièces que nécessaire.</p>
+  <div id="pieces"></div>
+  <button class="addbtn" onclick="addPiece()">➕ Ajouter une pièce</button>
+</div>
+
+<!-- S7 -->
+<div class="sec" id="s7">
+  <div class="card"><div class="clabel">Annexes</div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="ann" value="Garage"> 🚗 Garage</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Cave"> 🍷 Cave</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Abri de jardin"> 🛖 Abri de jardin</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Dépendance"> 🏠 Dépendance</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Piscine"> 🏊 Piscine</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Terrasse"> ☀️ Terrasse</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Parking extérieur"> 🅿️ Parking ext.</label>
+      <label class="opt"><input type="checkbox" name="ann" value="Box fermé"> 📦 Box fermé</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Détails</div><textarea id="annd" placeholder="Surfaces, détails..." oninput="autoSave()"></textarea></div>
+  <div class="card"><div class="clabel">📸 Annexes & Extérieur</div>
+    <label class="photo-btn"><input type="file" accept="image/*" multiple capture="environment" onchange="addPhotos(this,'photos-ann')">📷 Ajouter des photos</label>
+    <div class="photo-grid" id="photos-ann"></div><div class="photo-count" id="count-ann"></div>
+  </div>
+</div>
+
+<!-- S8 -->
+<div class="sec" id="s8">
+  <div class="card"><div class="clabel">État général</div>
+    <div class="etatg">
+      <div class="ei" onclick="setE(this,'✨ Très bon état')"><span class="em">✨</span>Très bon état</div>
+      <div class="ei" onclick="setE(this,'👍 Bon état')"><span class="em">👍</span>Bon état</div>
+      <div class="ei" onclick="setE(this,'😐 État correct')"><span class="em">😐</span>État correct</div>
+      <div class="ei" onclick="setE(this,'🔧 Travaux à prévoir')"><span class="em">🔧</span>Travaux à prévoir</div>
+      <div class="ei" onclick="setE(this,'⚠️ Gros travaux')"><span class="em">⚠️</span>Gros travaux</div>
+    </div>
+    <input type="hidden" id="ev"/>
+  </div>
+  <div class="card"><div class="clabel">Environnement</div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="env" value="Calme"> 🌿 Calme</label>
+      <label class="opt"><input type="checkbox" name="env" value="Animé"> 🏃 Animé</label>
+      <label class="opt"><input type="checkbox" name="env" value="Bruyant"> 🔊 Bruyant</label>
+      <label class="opt"><input type="checkbox" name="env" value="Vue dégagée"> 🌄 Vue dégagée</label>
+      <label class="opt"><input type="checkbox" name="env" value="Vue bouchée"> 🧱 Vue bouchée</label>
+      <label class="opt"><input type="checkbox" name="env" value="Vis-à-vis"> 👁️ Vis-à-vis</label>
+      <label class="opt"><input type="checkbox" name="env" value="Résidentiel"> 🏘️ Résidentiel</label>
+      <label class="opt"><input type="checkbox" name="env" value="Proche commodités"> 🛒 Proche commodités</label>
+    </div>
+  </div>
+  <div class="card"><div class="clabel">Atouts</div><textarea id="ato" placeholder="Luminosité, volumes, jardin..." oninput="autoSave()"></textarea></div>
+  <div class="card"><div class="clabel">Points de vigilance</div><textarea id="vig" placeholder="Humidité, toiture, nuisances..." oninput="autoSave()"></textarea></div>
+  <div class="card"><div class="clabel">Profil vendeur</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="vnd" value="Motivé à vendre"> 💪 Motivé</label>
+      <label class="opt"><input type="radio" name="vnd" value="Hésitant"> 🤔 Hésitant</label>
+      <label class="opt"><input type="radio" name="vnd" value="Prix ancré haut"> 💰 Prix ancré haut</label>
+      <label class="opt"><input type="radio" name="vnd" value="Flexible"> 🤝 Flexible</label>
+    </div>
+    <div class="ifl"><label>Attente prix :</label><input type="text" id="pxv" placeholder="Ex : 350 000 €" oninput="autoSave()"/></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn bprim" style="font-size:1.05rem;padding:17px" onclick="gen()">✨ Générer le bloc à coller dans Claude</button>
+</div>
+
+<!-- OUTPUT -->
+<div id="out">
+  <div style="padding:12px 0 8px;font-size:1rem;color:var(--br);font-weight:bold;border-bottom:2px solid var(--bo);margin-bottom:12px">📋 Fiche prête</div>
+  <div class="photo-rappel" id="rappel-photos" style="display:none">
+    <span style="font-size:1.4rem;flex-shrink:0">📸</span>
+    <div><strong>N'oublie pas tes photos !</strong><br><span id="rappel-detail"></span><br><small>→ Colle le texte ET attache les photos via 📎 dans Claude</small></div>
+  </div>
+  <div class="save-section">
+    <div class="save-title">💾 Sauvegarder cette fiche</div>
+    <button class="btn bgreen" onclick="saveTxt()">📄 Télécharger en .TXT</button>
+    <button class="btn bblue" onclick="savePdf()">📑 Télécharger en PDF</button>
+    <div class="saveok" id="saveok">✅ Téléchargé ! Déplace dans Google Drive.</div>
+    <p class="note" style="margin-top:6px">Nommé automatiquement avec l'adresse et la date.</p>
+  </div>
+  <button class="btn bprim" onclick="cp()">📋 Copier le bloc texte</button>
+  <div class="cpok" id="cpok">✅ Copié ! Colle dans Claude.</div>
+  <div id="outbox"></div>
+  <div class="spacer"></div>
+  <button class="btn bsec" onclick="backToForm()">← Modifier la fiche</button>
+  <button class="btn bdng" onclick="deleteCurrent()">🗑️ Supprimer cette fiche</button>
+</div>
+
+</div><!-- /screen-form -->
+
+<div class="nav" id="nav" style="display:none">
+  <button class="btn bsec" onclick="prev()" style="margin-bottom:0">← Préc.</button>
+  <button class="btn bprim" onclick="nxt()" style="margin-bottom:0">Suivant →</button>
+</div>
+
+<script>
+// ===== GESTIONNAIRE DE FICHES =====
+const FICHES_KEY = 'ficheVisite_fiches';
+const TITLES = ['📍 Identification','🏗️ Type de bien','📐 Surfaces','🔥 Chauffage','🔨 Travaux','📊 DPE','🚪 Pièces','🏚️ Annexes','💬 Ressenti'];
+let cur = 0, pN = 0, tN = 0;
+let currentFicheId = null;
+const photoStore = {};
+let lastTxt = '';
+
+// Gestion des fiches en localStorage
+function getFiches() {
+  try { return JSON.parse(localStorage.getItem(FICHES_KEY)) || {}; }
+  catch(e) { return {}; }
+}
+function saveFiches(fiches) {
+  try { localStorage.setItem(FICHES_KEY, JSON.stringify(fiches)); } catch(e) {}
+}
+function genId() { return 'f' + Date.now(); }
+
+function renderHome() {
+  const fiches = getFiches();
+  const ids = Object.keys(fiches).sort((a,b) => (fiches[b].updatedAt||0) - (fiches[a].updatedAt||0));
+  const container = document.getElementById('fiches-list');
+
+  if (!ids.length) {
+    container.innerHTML = `<div class="empty-state"><div class="es-icon">📋</div><p>Aucune fiche en cours.<br>Crée ta première fiche de visite !</p></div>`;
+    return;
+  }
+
+  container.innerHTML = ids.map(id => {
+    const f = fiches[id];
+    const progress = f.progress || 0;
+    const date = f.updatedAt ? new Date(f.updatedAt).toLocaleDateString('fr-FR') : '—';
+    const addr = f.name || 'Adresse non renseignée';
+    return `<div class="fiche-card" onclick="openFiche('${id}')">
+      <div class="fc-icon">🏠</div>
+      <div class="fc-info">
+        <div class="fc-addr">${addr}</div>
+        <div class="fc-meta">Modifiée le ${date} &nbsp;·&nbsp; Étape ${progress}/9</div>
+        <div class="fc-prog"><div class="fc-progf" style="width:${Math.round(progress/9*100)}%"></div></div>
+      </div>
+      <div class="fc-actions">
+        <button class="fc-open" onclick="event.stopPropagation();openFiche('${id}')">Ouvrir →</button>
+        <button class="fc-del" onclick="event.stopPropagation();deleteFiche('${id}')">🗑️ Suppr.</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showNewModal() {
+  document.getElementById('modal-new').classList.add('show');
+  setTimeout(() => document.getElementById('new-fiche-name').focus(), 100);
+}
+function hideNewModal() {
+  document.getElementById('modal-new').classList.remove('show');
+  document.getElementById('new-fiche-name').value = '';
+}
+
+document.getElementById('new-fiche-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') createFiche();
+});
+
+function createFiche() {
+  const name = document.getElementById('new-fiche-name').value.trim() || 'Nouvelle visite';
+  const id = genId();
+  const fiches = getFiches();
+  fiches[id] = { id, name, progress: 0, data: {}, updatedAt: Date.now() };
+  saveFiches(fiches);
+  hideNewModal();
+  openFiche(id);
+}
+
+function openFiche(id) {
+  const fiches = getFiches();
+  const fiche = fiches[id];
+  if (!fiche) return;
+  currentFicheId = id;
+
+  // Reset form
+  resetForm();
+
+  // Restore data
+  if (fiche.data) restoreData(fiche.data);
+
+  // Show form screen
+  document.getElementById('screen-home').style.display = 'none';
+  document.getElementById('screen-form').style.display = 'block';
+  document.getElementById('stbar').style.display = 'flex';
+  document.getElementById('ctr').style.display = 'block';
+  document.getElementById('nav').style.display = 'flex';
+  document.getElementById('out').style.display = 'none';
+
+  go(fiche.progress || 0);
+}
+
+function goHome() {
+  autoSave();
+  document.getElementById('screen-home').style.display = 'block';
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('stbar').style.display = 'none';
+  document.getElementById('ctr').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+  document.getElementById('out').style.display = 'none';
+  document.getElementById('pf').style.width = '0%';
+  document.getElementById('header-sub').textContent = 'Carole C. Immobilier';
+  currentFicheId = null;
+  renderHome();
+  window.scrollTo(0,0);
+}
+
+function deleteFiche(id) {
+  if (!confirm('Supprimer cette fiche définitivement ?')) return;
+  const fiches = getFiches();
+  delete fiches[id];
+  saveFiches(fiches);
+  renderHome();
+}
+
+function deleteCurrent() {
+  if (!currentFicheId) return;
+  if (!confirm('Supprimer cette fiche définitivement ?')) return;
+  deleteFiche(currentFicheId);
+  goHome();
+}
+
+// ===== NAVIGATION FORM =====
+function go(i) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.getElementById('out').style.display = 'none';
+  document.getElementById('nav').style.display = 'flex';
+  cur = i;
+  document.getElementById('s' + i).classList.add('on');
+  document.getElementById('stbar-title').textContent = TITLES[i];
+  document.getElementById('pf').style.width = ((i+1)/9*100) + '%';
+  document.getElementById('ctr').textContent = (i+1) + '/9';
+  // Sauver la progression
+  if (currentFicheId) {
+    const fiches = getFiches();
+    if (fiches[currentFicheId]) { fiches[currentFicheId].progress = i; saveFiches(fiches); }
+  }
+  window.scrollTo(0,0);
+}
+function nxt() { if(cur < 8) go(cur+1); }
+function prev() { if(cur > 0) go(cur-1); }
+
+// ===== HELPERS =====
+function r(n) { const e = document.querySelector('input[name="'+n+'"]:checked'); return e ? e.value : ''; }
+function cb(n) { return Array.from(document.querySelectorAll('input[name="'+n+'"]:checked')).map(e => e.value); }
+function v(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function setE(el, val) {
+  el.parentElement.querySelectorAll('.ei').forEach(i => i.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('ev').value = val;
+  autoSave();
+}
+
+document.addEventListener('change', e => {
+  if (e.target.matches('.opt input[type="radio"]')) {
+    document.querySelectorAll('input[name="'+e.target.name+'"]').forEach(x => x.closest('.opt').classList.remove('on'));
+    e.target.closest('.opt').classList.add('on');
+  }
+  if (e.target.matches('.opt input[type="checkbox"]'))
+    e.target.closest('.opt').classList.toggle('on', e.target.checked);
+  setTimeout(autoSave, 100);
+});
+
+// ===== AUTOSAVE =====
+function collectData() {
+  const travaux = Array.from(document.querySelectorAll('.trow')).map(row => ({
+    nature: row.querySelector('.tn')?.value.trim() || '',
+    annee: row.querySelector('.ta')?.value.trim() || ''
+  }));
+  const pieces = Array.from(document.querySelectorAll('.pc')).map(card => {
+    const i = card.id.replace('pc','');
+    return { idx:i, type:document.getElementById('pt'+i)?.value||'', surface:document.getElementById('ps'+i)?.value||'',
+      fen:r('pf'+i), volet:r('pv'+i), expo:r('pe'+i), mur:r('pm'+i), sol:r('psl'+i), rem:v('pr'+i) };
+  });
+  return {
+    adr:v('adr'),cad:v('cad'),an:v('an'),ainc:document.getElementById('ainc')?.checked,
+    nata:v('nata'),arca:v('arca'),mitd:v('mitd'),srvd:v('srvd'),
+    nbp:v('nbp'),sh:v('sh'),sp:v('sp'),
+    chm:v('chm'),cha:v('cha'),clmz:v('clmz'),
+    dpan:v('dpan'),dpkw:v('dpkw'),dpge:v('dpge'),
+    annd:v('annd'),ato:v('ato'),vig:v('vig'),pxv:v('pxv'),ev:v('ev'),
+    nat:r('nat'),arc:r('arc'),mit:r('mit'),niv:r('niv'),srv:r('srv'),
+    chf:r('chf'),eqp:r('eqp'),ecs:r('ecs'),clm:r('clm'),
+    tyn:r('tyn'),dps:r('dps'),dpn:r('dpn'),vnd:r('vnd'),
+    clmt:cb('clmt'),ann:cb('ann'),env:cb('env'),
+    travaux, pieces
+  };
+}
+
+function autoSave() {
+  if (!currentFicheId) return;
+  try {
+    const fiches = getFiches();
+    if (!fiches[currentFicheId]) return;
+    const data = collectData();
+    fiches[currentFicheId].data = data;
+    fiches[currentFicheId].updatedAt = Date.now();
+    // Mettre à jour le nom si adresse remplie
+    if (data.adr) fiches[currentFicheId].name = data.adr;
+    saveFiches(fiches);
+    showSaveInd();
+  } catch(e) {}
+}
+
+function showSaveInd() {
+  const ind = document.getElementById('autosave-ind');
+  ind.style.opacity = '1';
+  clearTimeout(window._st);
+  window._st = setTimeout(() => ind.style.opacity = '0', 2000);
+}
+
+setInterval(autoSave, 5000);
+
+function restoreData(data) {
+  const fields = ['adr','cad','an','nata','arca','mitd','srvd','nbp','sh','sp','chm','cha','clmz','dpan','dpkw','dpge','annd','ato','vig','pxv'];
+  fields.forEach(id => { const el = document.getElementById(id); if(el && data[id]) el.value = data[id]; });
+  if (data.ainc) { const el = document.getElementById('ainc'); if(el){el.checked=true;document.getElementById('an').disabled=true;el.closest('.opt')?.classList.add('on');}}
+  const radios = ['nat','arc','mit','niv','srv','chf','eqp','ecs','clm','tyn','dps','dpn','vnd'];
+  radios.forEach(name => {
+    if (data[name]) {
+      const el = document.querySelector('input[name="'+name+'"][value="'+CSS.escape(data[name])+'"]');
+      if(el){el.checked=true;el.closest('.opt')?.classList.add('on');}
+    }
+  });
+  if (data.ev) {
+    document.getElementById('ev').value = data.ev;
+    document.querySelectorAll('.ei').forEach(ei => { if(ei.textContent.trim().includes(data.ev.replace(/^\S+\s/,''))) ei.classList.add('on'); });
+  }
+  ['clmt','ann','env'].forEach(name => {
+    if(data[name]) data[name].forEach(val => {
+      const el = document.querySelector('input[name="'+name+'"][value="'+CSS.escape(val)+'"]');
+      if(el){el.checked=true;el.closest('.opt')?.classList.add('on');}
+    });
+  });
+  if (data.tyn === 'Oui' && data.travaux?.length) {
+    document.querySelector('input[name="tyn"][value="Oui"]')?.click();
+    data.travaux.forEach(t => {
+      if (!t.nature) return;
+      tN++; const id=tN;
+      const d=document.createElement('div');d.id='tr'+id;d.className='trow';
+      d.innerHTML=`<div class="trow-top"><input type="text" placeholder="Nature" class="tn" style="flex:1" value="${t.nature}"/><button class="rm" onclick="document.getElementById('tr${id}').remove();autoSave()">✕</button></div><input type="text" placeholder="Année" class="ta" value="${t.annee}"/>`;
+      document.getElementById('tlist').appendChild(d);
+    });
+  }
+  if (data.pieces?.length) {
+    data.pieces.forEach(p => {
+      addPiece();
+      const i = pN;
+      if(document.getElementById('pt'+i)) document.getElementById('pt'+i).value = p.type||'';
+      if(document.getElementById('ps'+i)) document.getElementById('ps'+i).value = p.surface||'';
+      if(document.getElementById('pr'+i)) document.getElementById('pr'+i).value = p.rem||'';
+      [['pf'+i,p.fen],['pv'+i,p.volet],['pe'+i,p.expo],['pm'+i,p.mur],['psl'+i,p.sol]].forEach(([name,val])=>{
+        if(val){const el=document.querySelector('input[name="'+name+'"][value="'+CSS.escape(val)+'"]');if(el){el.checked=true;el.closest('.opt')?.classList.add('on');}}
+      });
+    });
+  }
+}
+
+function resetForm() {
+  // Reset tous les inputs
+  document.querySelectorAll('#screen-form input[type=text], #screen-form input[type=number], #screen-form textarea, #screen-form select').forEach(el => el.value = '');
+  document.querySelectorAll('#screen-form input[type=radio], #screen-form input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('#screen-form .opt').forEach(el => el.classList.remove('on'));
+  document.querySelectorAll('#screen-form .ei').forEach(el => el.classList.remove('on'));
+  document.getElementById('ev').value = '';
+  document.getElementById('tlist').innerHTML = '';
+  document.getElementById('pieces').innerHTML = '';
+  document.getElementById('btntrav').style.display = 'none';
+  document.getElementById('an').disabled = false;
+  pN = 0; tN = 0;
+  Object.keys(photoStore).forEach(k => delete photoStore[k]);
+}
+
+// ===== PHOTOS =====
+function addPhotos(input, zoneId) {
+  const files = Array.from(input.files);
+  if(!files.length) return;
+  if(!photoStore[zoneId]) photoStore[zoneId] = [];
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => { photoStore[zoneId].push({src:e.target.result,name:file.name}); renderPhotos(zoneId); };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+function renderPhotos(zoneId) {
+  const suffix = zoneId.replace('photos-','');
+  const grid = document.getElementById('photos-'+suffix);
+  const countEl = document.getElementById('count-'+suffix);
+  if(!grid) return;
+  const photos = photoStore[zoneId]||[];
+  grid.innerHTML = photos.map((p,i) => `<div class="photo-thumb"><img src="${p.src}"/><button class="del-photo" onclick="delPhoto('${zoneId}',${i})">✕</button></div>`).join('');
+  if(countEl) countEl.textContent = photos.length > 0 ? photos.length+' photo'+(photos.length>1?'s':'') : '';
+}
+function delPhoto(zoneId, idx) { if(photoStore[zoneId]){photoStore[zoneId].splice(idx,1);renderPhotos(zoneId);} }
+function getTotalPhotos() {
+  let total=0; const details=[];
+  const labels={'photos-facade':'Façade','photos-chauf':'Chauffage','photos-dpe':'DPE','photos-ann':'Annexes'};
+  Object.keys(labels).forEach(k=>{const n=(photoStore[k]||[]).length;if(n>0){total+=n;details.push(n+' ('+labels[k]+')'); }});
+  Object.keys(photoStore).forEach(k=>{if(k.startsWith('photos-piece-')){const n=(photoStore[k]||[]).length;const num=k.replace('photos-piece-','');if(n>0){total+=n;details.push(n+' (Pièce '+num+')');}}});
+  return{total,details};
+}
+
+// ===== TRAVAUX =====
+function tgTrav(){const yn=r('tyn'),btn=document.getElementById('btntrav');if(yn==='Oui'){btn.style.display='flex';if(tN===0)addTrav();}else{btn.style.display='none';document.getElementById('tlist').innerHTML='';tN=0;}}
+function addTrav(){tN++;const id=tN;const d=document.createElement('div');d.id='tr'+id;d.className='trow';d.innerHTML=`<div class="trow-top"><input type="text" placeholder="Nature des travaux" class="tn" style="flex:1" oninput="autoSave()"/><button class="rm" onclick="document.getElementById('tr${id}').remove();autoSave()">✕</button></div><input type="text" placeholder="Année" class="ta" oninput="autoSave()"/>`;document.getElementById('tlist').appendChild(d);}
+
+// ===== PIÈCES =====
+const TP=['Séjour','Salon','Cuisine','Cuisine ouverte','Chambre','Salle de bain','Salle d\'eau','WC','Bureau','Cellier','Dressing','Entrée / hall','Couloir','Véranda','Autre'];
+const FE=['Simple vitrage','Double vitrage PVC','Double vitrage bois','Double vitrage alu','Aucune'];
+const VL=['Aucun','Bois','Roulants électriques','Roulants manuels','Persiennes'];
+const EX=['N','S','E','O','SE','SO','NE','NO'];
+const MR=['Peinture','Papier peint','Enduit','Carrelage','Bois','Autre'];
+const SL=['Parquet','Carrelage','Moquette','Stratifié','Béton ciré','Tomettes','Marbre','Autre'];
+
+function addPiece(){
+  pN++;const i=pN;const zId='photos-piece-'+i;
+  const d=document.createElement('div');d.className='pc';d.id='pc'+i;
+  d.innerHTML=`<div class="ph" onclick="tgP(${i})"><h3>🚪 Pièce ${i}</h3><span class="tg">▼</span></div>
+  <div class="pb" id="pb${i}">
+    <div class="pr"><label>Type</label><select id="pt${i}" onchange="autoSave()"><option value="">— Sélectionner —</option>${TP.map(t=>`<option>${t}</option>`).join('')}</select></div>
+    <div class="pr"><label>Surface (m²)</label><input type="number" id="ps${i}" placeholder="Ex : 18" min="1" oninput="autoSave()"/></div>
+    <div class="pr"><label>Fenêtres</label><div class="opts">${FE.map(f=>`<label class="opt"><input type="radio" name="pf${i}" value="${f}"> ${f}</label>`).join('')}</div></div>
+    <div class="pr"><label>Volets</label><div class="opts">${VL.map(x=>`<label class="opt"><input type="radio" name="pv${i}" value="${x}"> ${x}</label>`).join('')}</div></div>
+    <div class="pr"><label>Exposition</label><div class="opts2">${EX.map(x=>`<label class="opt"><input type="radio" name="pe${i}" value="${x}"> ${x}</label>`).join('')}</div></div>
+    <div class="pr"><label>Murs</label><div class="opts">${MR.map(x=>`<label class="opt"><input type="radio" name="pm${i}" value="${x}"> ${x}</label>`).join('')}</div></div>
+    <div class="pr"><label>Sol</label><div class="opts">${SL.map(x=>`<label class="opt"><input type="radio" name="psl${i}" value="${x}"> ${x}</label>`).join('')}</div></div>
+    <div class="pr"><label>Remarques</label><textarea id="pr${i}" placeholder="Notes libres..." oninput="autoSave()"></textarea></div>
+    <div class="pr"><label>📸 Photos</label>
+      <label class="photo-btn"><input type="file" accept="image/*" multiple capture="environment" onchange="addPhotos(this,'${zId}')">📷 Ajouter des photos</label>
+      <div class="photo-grid" id="photos-piece-${i}"></div><div class="photo-count" id="count-piece-${i}"></div>
+    </div>
+    <button class="btn bdng" style="margin-top:4px" onclick="document.getElementById('pc${i}').remove();autoSave()">🗑️ Supprimer</button>
+  </div>`;
+  document.getElementById('pieces').appendChild(d);
+  d.querySelectorAll('.opt input').forEach(inp=>{inp.addEventListener('change',function(){if(this.type==='radio'){document.querySelectorAll('input[name="'+this.name+'"]').forEach(x=>x.closest('.opt').classList.remove('on'));this.closest('.opt').classList.add('on');}else{this.closest('.opt').classList.toggle('on',this.checked);}setTimeout(autoSave,100);});});
+}
+function tgP(i){document.querySelector('#pc'+i+' .ph').classList.toggle('cl');document.getElementById('pb'+i).classList.toggle('hid');}
+
+// ===== GÉNÉRATION =====
+function buildTxt(){
+  let ptxt='';
+  document.querySelectorAll('.pc').forEach((c,idx)=>{
+    const i=c.id.replace('pc','');const tp=document.getElementById('pt'+i)?.value||'';const sf=document.getElementById('ps'+i)?.value||'';
+    ptxt+=`\n  Pièce ${idx+1} — ${tp||'Non renseigné'}${sf?' ('+sf+' m²)':''}`;
+    const fe=r('pf'+i),vl=r('pv'+i),ex=r('pe'+i),mr=r('pm'+i),sl=r('psl'+i),rm=v('pr'+i);
+    const nbP=(photoStore['photos-piece-'+i]||[]).length;
+    if(fe)ptxt+=`\n    Fenêtres : ${fe}`;if(vl)ptxt+=`\n    Volets : ${vl}`;if(ex)ptxt+=`\n    Exposition : ${ex}`;
+    if(mr)ptxt+=`\n    Murs : ${mr}`;if(sl)ptxt+=`\n    Sol : ${sl}`;if(rm)ptxt+=`\n    Remarques : ${rm}`;
+    if(nbP>0)ptxt+=`\n    📸 ${nbP} photo${nbP>1?'s':''}`;ptxt+='\n';
+  });
+  let ttxt='';
+  document.querySelectorAll('.trow').forEach(row=>{const n=row.querySelector('.tn')?.value.trim(),a=row.querySelector('.ta')?.value.trim();if(n)ttxt+=`\n  - ${n}${a?' ('+a+')':''}`;});
+  const annee=document.getElementById('ainc')?.checked?'Inconnue':v('an');
+  const{total,details}=getTotalPhotos();
+  const photoLine=total>0?`\n  ⚠️ ${total} photo${total>1?'s':''} à joindre :\n  ${details.join(' · ')}`:`\n  Aucune photo`;
+  const now=new Date().toLocaleDateString('fr-FR');
+  return `=== FICHE VISITE — BIEN À ESTIMER ===
+Conseillère : Carole C. Immobilier — Propriétés Privées
+Date : ${now}
+
+## 1. IDENTIFICATION
+- Adresse : ${v('adr')||'Non renseignée'}
+- Cadastre : ${v('cad')||'—'}
+- Année construction : ${annee||'—'}
+
+## 2. TYPE DE BIEN
+- Nature : ${r('nat')||'—'}${v('nata')?' — '+v('nata'):''}
+- Architecture : ${r('arc')||'—'}${v('arca')?' — '+v('arca'):''}
+- Mitoyenneté : ${r('mit')||'—'}${v('mitd')?' ('+v('mitd')+')':''}
+- Niveaux : ${r('niv')||'—'}
+- Servitude : ${r('srv')||'—'}${v('srvd')?' — '+v('srvd'):''}
+
+## 3. SURFACES
+- Pièces : ${v('nbp')||'—'}
+- Surface habitable : ${v('sh')?v('sh')+' m²':'—'}
+- Terrain : ${v('sp')?v('sp')+' m²':'—'}
+
+## 4. CHAUFFAGE & EAU CHAUDE
+- Type : ${r('chf')||'—'}
+- Équipement : ${r('eqp')||'—'}${v('chm')?' — '+v('chm'):''}${v('cha')?' ('+v('cha')+')':''}
+- Eau chaude : ${r('ecs')||'—'}
+- Climatisation : ${r('clm')||'—'}${cb('clmt').length?' ('+cb('clmt').join(', ')+')':''}${v('clmz')?' — '+v('clmz'):''}
+
+## 5. TRAVAUX
+- Travaux : ${r('tyn')||'—'}${ttxt}
+
+## 6. DPE
+- Statut : ${r('dps')||'—'} — Note : ${r('dpn')||'—'}
+- Conso : ${v('dpkw')||'—'} — GES : ${v('dpge')||'—'}
+
+## 7. PIÈCES${ptxt||'\n  Non renseigné'}
+## 8. ANNEXES
+- Annexes : ${cb('ann').join(', ')||'Aucune'}
+- Détails : ${v('annd')||'—'}
+
+## 9. RESSENTI
+- État : ${v('ev')||'—'}
+- Environnement : ${cb('env').join(', ')||'—'}
+- Atouts : ${v('ato')||'—'}
+- Vigilance : ${v('vig')||'—'}
+- Vendeur : ${r('vnd')||'—'}${v('pxv')?' — Attente : '+v('pxv'):''}
+
+## 10. PHOTOS${photoLine}
+
+=====================================`;
+}
+
+function getFileName(ext){
+  const adr=v('adr')||'bien';
+  const clean=adr.replace(/[^a-zA-Z0-9\u00C0-\u017E\s]/g,'').replace(/\s+/g,'_').substring(0,35);
+  const d=new Date().toISOString().slice(0,10);
+  return `Fiche_${clean}_${d}.${ext}`;
+}
+
+function gen(){
+  lastTxt=buildTxt();
+  const{total,details}=getTotalPhotos();
+  const rappelEl=document.getElementById('rappel-photos');
+  if(total>0){rappelEl.style.display='flex';document.getElementById('rappel-detail').innerHTML=`<strong>${total} photo${total>1?'s':''}</strong> : `+details.join(' · ');}
+  else{rappelEl.style.display='none';}
+  document.getElementById('outbox').textContent=lastTxt;
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('stbar-title').textContent='📋 Fiche prête';
+  document.getElementById('out').style.display='block';
+  document.getElementById('nav').style.display='none';
+  window.scrollTo(0,0);
+}
+
+function saveTxt(){
+  if(!lastTxt)lastTxt=buildTxt();
+  const blob=new Blob([lastTxt],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=getFileName('txt');document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showSaveOk();
+}
+
+function savePdf(){
+  if(!lastTxt)lastTxt=buildTxt();
+  const adr=v('adr')||'Adresse non renseignée';const now=new Date().toLocaleDateString('fr-FR');
+  let piecesHtml='';
+  document.querySelectorAll('.pc').forEach((c,idx)=>{
+    const i=c.id.replace('pc','');const tp=document.getElementById('pt'+i)?.value||'?';const sf=document.getElementById('ps'+i)?.value||'';
+    const fe=r('pf'+i),vl=r('pv'+i),ex=r('pe'+i),mr=r('pm'+i),sl=r('psl'+i),rm=v('pr'+i);
+    const photos=photoStore['photos-piece-'+i]||[];
+    piecesHtml+=`<div style="margin-bottom:10px;padding:9px;border:1px solid #D4B8A0;border-radius:6px"><strong style="color:#6B4226">Pièce ${idx+1} — ${tp}${sf?' ('+sf+' m²)':''}</strong><br>${fe?'Fen: '+fe+' ':''}${vl?'Vol: '+vl+' ':''}${ex?'Expo: '+ex+'<br>':''}${mr?'Murs: '+mr+' ':''}${sl?'Sol: '+sl+'<br>':''}${rm?'<em>'+rm+'</em><br>':''}${photos.length>0?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">${photos.map(p=>`<img src="${p.src}" style="width:70px;height:70px;object-fit:cover;border-radius:5px"/>`).join('')}</div>`:''}</div>`;
+  });
+  const photosHtml=Object.entries({'photos-facade':'Façade','photos-chauf':'Chauffage','photos-dpe':'DPE','photos-ann':'Annexes'}).map(([k,l])=>{const p=photoStore[k]||[];return p.length?`<div style="margin-bottom:8px"><strong style="color:#C8763A;font-size:11px">${l}</strong><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${p.map(ph=>`<img src="${ph.src}" style="width:80px;height:80px;object-fit:cover;border-radius:5px"/>`).join('')}</div></div>`:''}).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Georgia,serif;color:#2C1810;margin:0;padding:18px;font-size:12px}h1{color:#6B4226;font-size:1.1rem;border-bottom:3px solid #C8763A;padding-bottom:7px}h2{color:#C8763A;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 7px;border-left:3px solid #C8763A;padding-left:7px}.r{display:flex;gap:4px;margin-bottom:4px;font-size:.85rem}.l{color:#888;min-width:130px;flex-shrink:0}.v{font-weight:bold}.ft{margin-top:16px;padding-top:8px;border-top:1px solid #D4B8A0;font-size:.7rem;color:#888;text-align:center}</style></head><body>
+  <h1>🏠 Fiche de Visite — Estimation</h1>
+  <div style="font-size:.78rem;color:#888;margin-bottom:14px">Carole C. Immobilier — Propriétés Privées &nbsp;|&nbsp; ${now}</div>
+  <h2>📍 Identification</h2>
+  <div class="r"><span class="l">Adresse :</span><span class="v">${adr}</span></div>
+  <div class="r"><span class="l">Cadastre :</span><span class="v">${v('cad')||'—'}</span></div>
+  <div class="r"><span class="l">Année construction :</span><span class="v">${document.getElementById('ainc')?.checked?'Inconnue':v('an')||'—'}</span></div>
+  <h2>🏗️ Type</h2>
+  <div class="r"><span class="l">Nature :</span><span class="v">${r('nat')||'—'}</span></div>
+  <div class="r"><span class="l">Architecture :</span><span class="v">${r('arc')||'—'}</span></div>
+  <div class="r"><span class="l">Mitoyenneté :</span><span class="v">${r('mit')||'—'}${v('mitd')?' ('+v('mitd')+')':''}</span></div>
+  <div class="r"><span class="l">Niveaux :</span><span class="v">${r('niv')||'—'}</span></div>
+  <h2>📐 Surfaces</h2>
+  <div class="r"><span class="l">Pièces :</span><span class="v">${v('nbp')||'—'}</span></div>
+  <div class="r"><span class="l">Surface habitable :</span><span class="v">${v('sh')?v('sh')+' m²':'—'}</span></div>
+  <div class="r"><span class="l">Terrain :</span><span class="v">${v('sp')?v('sp')+' m²':'—'}</span></div>
+  <h2>🔥 Chauffage</h2>
+  <div class="r"><span class="l">Type :</span><span class="v">${r('chf')||'—'}</span></div>
+  <div class="r"><span class="l">Équipement :</span><span class="v">${r('eqp')||'—'}${v('chm')?' — '+v('chm'):''}${v('cha')?' ('+v('cha')+')':''}</span></div>
+  <div class="r"><span class="l">Eau chaude :</span><span class="v">${r('ecs')||'—'}</span></div>
+  <h2>📊 DPE</h2>
+  <div class="r"><span class="l">Note :</span><span class="v">${r('dpn')||'—'}</span></div>
+  <div class="r"><span class="l">Conso :</span><span class="v">${v('dpkw')||'—'}</span></div>
+  <h2>🚪 Pièces</h2>${piecesHtml||'<p style="color:#888;font-style:italic">Non renseigné</p>'}
+  <h2>🏚️ Annexes</h2>
+  <div class="r"><span class="l">Annexes :</span><span class="v">${cb('ann').join(', ')||'Aucune'}</span></div>
+  <h2>💬 Ressenti</h2>
+  <div class="r"><span class="l">État :</span><span class="v">${v('ev')||'—'}</span></div>
+  <div class="r"><span class="l">Environnement :</span><span class="v">${cb('env').join(', ')||'—'}</span></div>
+  ${v('ato')?`<div class="r"><span class="l">Atouts :</span><span class="v">${v('ato')}</span></div>`:''}
+  ${v('vig')?`<div class="r"><span class="l">Vigilance :</span><span class="v">${v('vig')}</span></div>`:''}
+  <div class="r"><span class="l">Vendeur :</span><span class="v">${r('vnd')||'—'}${v('pxv')?' — '+v('pxv'):''}</span></div>
+  ${photosHtml?`<h2>📸 Photos</h2>${photosHtml}`:''}
+  <div class="ft">Carole C. Immobilier — Propriétés Privées | ${now}</div>
+  </body></html>`;
+  const win=window.open('','_blank');win.document.write(html);win.document.close();setTimeout(()=>win.print(),700);
+  showSaveOk();
+}
+
+function showSaveOk(){const el=document.getElementById('saveok');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4000);}
+function backToForm(){document.getElementById('out').style.display='none';document.getElementById('nav').style.display='flex';go(cur);}
+function cp(){const txt=document.getElementById('outbox').textContent;if(navigator.clipboard){navigator.clipboard.writeText(txt).then(ok);}else{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);ok();}}
+function ok(){const el=document.getElementById('cpok');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3500);}
+
+// Init
+renderHome();
+</script>
+</body>
+</html>
